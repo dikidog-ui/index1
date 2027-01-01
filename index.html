@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ссылка на игру</title>
+  <!-- Шрифты Montserrat и Rubik -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Базовый сброс стилей */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 210, 255, 0.30) 0%, transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(250, 204, 21, 0.18) 0%, transparent 38%),
+        radial-gradient(circle at 50% 82%, rgba(168, 85, 247, 0.32) 0%, transparent 50%),
+        linear-gradient(180deg, #090d24 0%, #060919 50%, #03050d 100%);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      padding: 18px 14px 48px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Фоновые неоновые частицы */
+    .particles-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.45;
+      filter: blur(1px);
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) translateX(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.55; }
+      80% { opacity: 0.4; }
+      100% { transform: translateY(-10vh) translateX(20px) scale(1.2); opacity: 0; }
+    }
+
+    /* Основной адаптивный контейнер */
+    .container {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Эффект матового стекла (Glassmorphism) */
+    .glass {
+      background: rgba(16, 26, 56, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Переключатель вкладок */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-family: 'Rubik', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 11px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, #0072ff, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 114, 255, 0.55);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Шапка */
+    .header-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00d2ff, #3a7bd5, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.65);
+    }
+
+    .header-text h1 {
+      font-family: 'Rubik', sans-serif;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.5);
+    }
+
+    .header-text p {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #7dd3fc;
+      margin-top: 3px;
+    }
+
+    /* Главный блок */
+    .promo-card {
+      padding: 18px 18px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.24));
+      border: 1.5px solid rgba(250, 204, 21, 0.6);
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.22);
+    }
+
+    .promo-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #f97316, #ef4444);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+    }
+
+    .promo-card h2 {
+      font-family: 'Rubik', sans-serif;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.22;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fef08a, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .promo-card p {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: #f1f5f9;
+    }
+
+    .promo-card p strong {
+      color: #fde047;
+    }
+
+    /* Блок с кодом */
+    .code-card {
+      padding: 16px;
+      text-align: center;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(124, 58, 237, 0.22));
+    }
+
+    .code-label {
+      font-family: 'Rubik', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(7, 12, 28, 0.9);
+      border: 2px dashed #facc15;
+      border-radius: 16px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .code-value {
+      flex: 1;
+      font-family: 'Rubik', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fef08a;
+      user-select: all;
+      -webkit-user-select: all;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn.copied {
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.6);
+    }
+
+    /* Главные неоновые кнопки */
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #00c6ff 0%, #0072ff 50%, #7c3aed 100%);
+      background-size: 200% auto;
+      color: #ffffff;
+      text-decoration: none;
+      font-family: 'Rubik', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 26px rgba(0, 153, 255, 0.65);
+      animation: pulseGlow 2.2s infinite ease-in-out;
+      transition: transform 0.15s ease;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 180, 255, 0.55); background-position: 0% 50%; }
+      50% { box-shadow: 0 0 34px rgba(124, 58, 237, 0.85); background-position: 100% 50%; }
+    }
+
+    .section-title {
+      font-family: 'Rubik', sans-serif;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin: 4px 0 0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Аккордеон */
+    .accordion { overflow: hidden; }
+
+    .accordion-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .acc-left { display: flex; align-items: center; gap: 12px; }
+    .acc-icon { font-size: 26px; flex-shrink: 0; }
+    .acc-title { font-family: 'Rubik', sans-serif; font-size: 15px; font-weight: 800; text-transform: uppercase; }
+    .acc-sub { font-size: 12px; font-weight: 600; color: #cbd5e1; margin-top: 2px; }
+    .arrow { font-size: 15px; transition: transform 0.25s ease; color: #bae6fd; }
+    .accordion.open .arrow { transform: rotate(180deg); }
+    .accordion-body { display: none; padding: 0 14px 18px; }
+    .accordion.open .accordion-body { display: block; }
+
+    /* Инструкция */
+    .steps-title {
+      font-family: 'Rubik', sans-serif;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.08;
+      text-transform: uppercase;
+      margin: 4px 0 16px;
+      background: linear-gradient(180deg, #fff7ad 0%, #facc15 55%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.95)) drop-shadow(0 0 14px rgba(250, 204, 21, 0.45));
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(15, 23, 52, 0.92), rgba(30, 20, 62, 0.88));
+      border: 2px solid #c026d3;
+      box-shadow: 0 0 14px rgba(192, 38, 211, 0.4), inset 0 0 10px rgba(56, 189, 248, 0.15);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+    }
+
+    .step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+    }
+
+    .step-content h3 {
+      font-family: 'Rubik', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      color: #ff6bd6;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .step-content p {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .highlight {
+      display: inline-block;
+      background: linear-gradient(90deg, #1e293b, #0f172a);
+      border: 1.5px solid #facc15;
+      color: #fef08a;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+      cursor: pointer;
+    }
+
+    .done-badge {
+      margin-top: 14px;
+      text-align: center;
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border: 2.5px solid #bbf7d0;
+      border-radius: 18px;
+      padding: 12px 10px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.6);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .help-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.45;
+      padding-top: 4px;
+    }
+
+    /* Всплывающее уведомление о копировании */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(90deg, #22c55e, #15803d);
+      color: #ffffff;
+      font-family: 'Rubik', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1.5px solid #bbf7d0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Карточка на второй вкладке */
+    .mirror-card {
+      padding: 20px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mirror-logo {
+      font-family: 'Rubik', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #38bdf8, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .benefit-list {
+      text-align: left;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Неоновые частицы -->
+  <div class="particles-container" id="particles"></div>
+
+  <!-- Уведомление о копировании -->
+  <div class="toast" id="toast">✅ Код 1w_54918 скопирован!</div>
+
+  <div class="container">
+    <!-- Переключатель вкладок -->
+    <div class="glass tabs">
+      <button class="tab-btn active" type="button" data-tab="main">🎮 Ссылка на игру</button>
+      <button class="tab-btn" type="button" data-tab="bonus">🎁 Промокод</button>
+    </div>
+
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ СТРАНИЦА -->
+    <div class="tab-panel active" id="tab-main">
+      <div class="glass header-card">
+        <div class="avatar">🎮</div>
+        <div class="header-text">
+          <h1>ССЫЛКА НА ИГРУ</h1>
+          <p>⚡ Актуальная ссылка • Все разделы открыты</p>
+        </div>
+      </div>
+
+      <div class="glass promo-card">
+        <div class="promo-badge">🚀 ОБНОВЛЁННАЯ ВЕРСИЯ 24/7</div>
+        <h2>Все популярные игры в одном месте</h2>
+        <p>
+          Здесь собраны <strong>все тайтлы и новинки</strong>, которые ты искал — они <strong>уже доступны по ссылке ниже.</strong>
+          Удобный поиск, быстрый вход с телефона и полный список. Переходи, находи нужную игру и <strong>начинай с комфортом!</strong>
+        </p>
+      </div>
+
+      <!-- Главная кнопка перехода -->
+      <a class="cta-btn"
+         href="https://r1wzrnh.com/?open=register&p=29mm"
+         target="_blank"
+         rel="noopener noreferrer">
+        🎮 ССЫЛКА НА ИГРУ
+      </a>
+
+      <!-- Блок с промокодом -->
+      <div class="glass code-card">
+        <div class="code-label">🎁 Промокод</div>
+        <div class="code-row" onclick="copyPromo('1w_54918', this.querySelector('.copy-btn'))">
+          <div class="code-value" id="promoCodeMain">1w_54918</div>
+          <button class="copy-btn" type="button" onclick="event.stopPropagation(); copyPromo('1w_54918', this)">Копировать</button>
+        </div>
+      </div>
+
+      <div class="section-title">🔎 КАК НАЙТИ НУЖНУЮ ИГРУ</div>
+
+      <!-- Аккордеон 1: Как найти игру -->
+      <div class="glass accordion open">
+        <button class="accordion-header" type="button">
+          <div class="acc-left">
+            <span class="acc-icon">🔍</span>
+            <div>
+              <div class="acc-title">Не можешь найти нужный раздел?</div>
+              <div class="acc-sub">Всё уже на сайте — просто воспользуйся поиском</div>
+            </div>
+          </div>
+          <span class="arrow">▼</span>
+        </button>
+
+        <div class="accordion-body">
+          <div class="steps-title">ПРОСТАЯ<br>ИНСТРУКЦИЯ</div>
+
+          <div class="step">
+            <div class="step-icon">🚀</div>
+            <div class="step-content">
+              <h3>1. Переходи по ссылке</h3>
+              <p>Нажми на кнопку «Ссылка на игру» выше и создай профиль за минуту.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-icon">🎁</div>
+            <div class="step-content">
+              <h3>2. Укажи промокод при входе</h3>
+              <p>При регистрации введи <span class="highlight" onclick="copyPromo('1w_54918', null)">1w_54918</span> (нажми, чтобы скопировать).</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-icon">🔍</div>
+            <div class="step-content">
+              <h3>3. Используй поиск</h3>
+              <p>Если игра не видна на главной — вбей её название в поиске на сайте или проверь раздел «Новинки».</p>
+            </div>
+          </div>
+
+          <div class="done-badge">✅ ВСЁ ГОТОВО • ПРИЯТНОЙ ИГРЫ!</div>
+        </div>
+      </div>
+
+      <!-- Вторая кнопка -->
+      <a class="cta-btn"
+         href="https://r1wzrnh.com/?open=register&p=29mm"
+         target="_blank"
+         rel="noopener noreferrer">
+        🚀 ПЕРЕЙТИ К ИГРЕ
+      </a>
+
+      <!-- Блок с кодом -->
+      <div class="glass code-card">
+        <div class="code-label">🎁 Код доступа для новых пользователей</div>
+        <div class="code-row" onclick="copyPromo('1w_54918', this.querySelector('.copy-btn'))">
+          <div class="code-value" id="promoCodeMain">1w_54918</div>
+          <button class="copy-btn" type="button" onclick="event.stopPropagation(); copyPromo('1w_54918', this)">Копировать</button>
+        </div>
+      </div>
+
+      <div class="section-title">🔎 КАК НАЙТИ НУЖНУЮ ИГРУ</div>
+
+      <!-- Аккордеон 1: Как найти игру -->
+      <div class="glass accordion open">
+        <button class="accordion-header" type="button">
+          <div class="acc-left">
+            <span class="acc-icon">🔍</span>
+            <div>
+              <div class="acc-title">Не можешь найти нужный раздел?</div>
+              <div class="acc-sub">Всё уже на сайте — просто воспользуйся поиском</div>
+            </div>
+          </div>
+          <span class="arrow">▼</span>
+        </button>
+
+        <div class="accordion-body">
+          <div class="steps-title">ПРОСТАЯ<br>ИНСТРУКЦИЯ</div>
+
+          <div class="step">
+            <div class="step-icon">🚀</div>
+            <div class="step-content">
+              <h3>1. Переходи по ссылке</h3>
+              <p>Нажми на кнопку «Перейти к каталогу» выше и создай профиль за минуту.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-icon">🎁</div>
+            <div class="step-content">
+              <h3>2. Укажи код при входе</h3>
+              <p>При регистрации введи <span class="highlight" onclick="copyPromo('1w_54918', null)">1w_54918</span> (нажми, чтобы скопировать) для активации стартовых привилегий.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-icon">🔍</div>
+            <div class="step-content">
+              <h3>3. Используй поиск</h3>
+              <p>Если игра не видна на главной — вбей её название в поиске на сайте или проверь раздел «Новинки».</p>
+            </div>
+          </div>
+
+          <div class="done-badge">✅ ВСЁ ГОТОВО • ПРИЯТНОЙ ИГРЫ!</div>
+        </div>
+      </div>
+
+      <!-- Вторая кнопка -->
+      <a class="cta-btn"
+         href="https://r1wzrnh.com/?open=register&p=29mm"
+         target="_blank"
+         rel="noopener noreferrer">
+        🚀 ОТКРЫТЬ ПОЛНЫЙ ДОСТУП
+      </a>
+
+      <!-- Аккордеон 2: Помощь для TikTok -->
+      <div class="glass accordion">
+        <button class="accordion-header" type="button">
+          <div class="acc-left">
+            <span class="acc-icon">⚙️</span>
+            <div>
+              <div class="acc-title">Не открывается ссылка?</div>
+              <div class="acc-sub">Подсказка для мобильного браузера</div>
+            </div>
+          </div>
+          <span class="arrow">▼</span>
+        </button>
+
+        <div class="accordion-body">
+          <ul class="help-list">
+            <li>1. Если открываешь из приложения, нажми на три точки в правом верхнем углу и выбери <b>«Открыть в браузере»</b> (Safari / Chrome).</li>
+            <li>2. Если страница долго грузится, попробуй обновить её или сменить сеть.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ПРОМОКОД -->
+    <div class="tab-panel" id="tab-bonus">
+      <div class="glass mirror-card">
+        <div class="mirror-logo">ПРОМОКОД</div>
+        <div class="promo-badge" style="align-self:center; margin-bottom:2px;">⚡ Бонус при входе</div>
+        <h2 style="font-family:'Rubik',sans-serif; font-size:20px; text-transform:uppercase;">Активируй промокод</h2>
+        <p style="font-size:13.5px; color:#cbd5e1; line-height:1.45;">
+          Используй промокод при создании профиля, чтобы открыть полный доступ и получить бонус на старте.
+        </p>
+
+        <div class="code-row" onclick="copyPromo('1w_54918', this.querySelector('.copy-btn'))">
+          <div class="code-value">1w_54918</div>
+          <button class="copy-btn" type="button" onclick="event.stopPropagation(); copyPromo('1w_54918', this)">Копировать</button>
+        </div>
+
+        <ul class="benefit-list">
+          <li>✅ Быстрое создание профиля за 1 минуту</li>
+          <li>✅ Промокод: <strong style="color:#fde047; cursor:pointer;" onclick="copyPromo('1w_54918', null)">1w_54918</strong></li>
+          <li>✅ Удобный поиск по всем играм</li>
+          <li>✅ Круглосуточный доступ с любого устройства</li>
+        </ul>
+
+        <a class="cta-btn"
+           href="https://r1wzrnh.com/?open=register&p=29mm"
+           target="_blank"
+           rel="noopener noreferrer">
+          🎮 ССЫЛКА НА ИГРУ
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Переключение между вкладками
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Аккордеон
+    document.querySelectorAll('.accordion-header').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+
+    // Надёжное копирование кода для iOS (Safari / WebView), Android и ПК
+    function copyPromo(code, btnEl) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).then(() => {
+          showCopiedFeedback(code, btnEl);
+        }).catch(() => {
+          fallbackCopy(code, btnEl);
+        });
+        return;
+      }
+
+      fallbackCopy(code, btnEl);
+    }
+
+    function fallbackCopy(code, btnEl) {
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.width = '2em';
+      textarea.style.height = '2em';
+      textarea.style.padding = '0';
+      textarea.style.border = 'none';
+      textarea.style.outline = 'none';
+      textarea.style.boxShadow = 'none';
+      textarea.style.background = 'transparent';
+      textarea.style.fontSize = '16px';
+      document.body.appendChild(textarea);
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        const range = document.createRange();
+        range.selectNodeContents(textarea);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        textarea.setSelectionRange(0, 999999);
+      } else {
+        textarea.select();
+        textarea.setSelectionRange(0, 999999);
+      }
+
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(textarea);
+      showCopiedFeedback(code, btnEl);
+    }
+
+    function showCopiedFeedback(code, btnEl) {
+      const toast = document.getElementById('toast');
+      toast.textContent = '✅ Промокод ' + code + ' скопирован!';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+
+      if (btnEl) {
+        const originalText = btnEl.dataset.origText || btnEl.textContent;
+        btnEl.dataset.origText = originalText;
+        btnEl.textContent = 'Скопировано!';
+        btnEl.classList.add('copied');
+        setTimeout(() => {
+          btnEl.textContent = originalText;
+          btnEl.classList.remove('copied');
+        }, 2000);
+      }
+    }
+
+    // Генерация нейтральных неоновых частиц
+    const particlesContainer = document.getElementById('particles');
+    const colors = ['#38bdf8', '#a855f7', '#facc15', '#22d3ee'];
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 6 + 3;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (Math.random() * 8 + 7) + 's';
+      p.style.animationDelay = (Math.random() * -12) + 's';
+      particlesContainer.appendChild(p);
+    }
+  </script>
+</body>
+</html>
